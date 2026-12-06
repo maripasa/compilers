@@ -3,7 +3,18 @@
 from dataclasses import dataclass
 
 from semantic import Analysis
-from syntax_tree import Assignment, Binary, Command, Declaration, Expr, If, Literal, Program, Variable, While
+from syntax_tree import (
+    Assignment,
+    Binary,
+    Command,
+    Declaration,
+    Expr,
+    If,
+    Literal,
+    Program,
+    Variable,
+    While,
+)
 
 
 @dataclass(frozen=True)

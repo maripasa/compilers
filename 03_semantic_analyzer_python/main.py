@@ -11,7 +11,6 @@ from semantic import analyze_program
 from syntax_tree import parse_program
 from tac import generate_code
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 

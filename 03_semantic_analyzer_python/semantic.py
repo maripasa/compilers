@@ -2,8 +2,18 @@
 
 from dataclasses import dataclass
 
-from syntax_tree import Assignment, Binary, Command, Declaration, Expr, If, Literal, Program, Variable, While
-
+from syntax_tree import (
+    Assignment,
+    Binary,
+    Command,
+    Declaration,
+    Expr,
+    If,
+    Literal,
+    Program,
+    Variable,
+    While,
+)
 
 WIDTH = {"int": 4, "float": 8, "char": 1}
 RELATIONAL = {"==", "!=", "<", ">"}
