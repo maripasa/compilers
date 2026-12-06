@@ -66,10 +66,11 @@ pub fn productions() -> Vec<Production> {
         // CMDS -> CMD CMDS | ε
         production(Cmds, vec![N(Cmd), N(Cmds)]),
         production(Cmds, vec![]),
-        // CMD -> DECL | ATRIB | IF_STMT
+        // CMD -> DECL | ATRIB | IF_STMT | WHILE_STMT
         production(Cmd, vec![N(Decl)]),
         production(Cmd, vec![N(Atrib)]),
         production(Cmd, vec![N(IfStmt)]),
+        production(Cmd, vec![N(WhileStmt)]),
         // DECL -> TIPO id ;
         production(Decl, vec![N(Tipo), Term(Id), Term(Semicolon)]),
         // TIPO -> int | float | char
@@ -90,6 +91,19 @@ pub fn productions() -> Vec<Production> {
                 N(Cmds),
                 Term(RBrace),
                 N(Senao),
+            ],
+        ),
+        // WHILE_STMT -> while ( COND ) { CMDS }
+        production(
+            WhileStmt,
+            vec![
+                Term(While),
+                Term(LParen),
+                N(Cond),
+                Term(RParen),
+                Term(LBrace),
+                N(Cmds),
+                Term(RBrace),
             ],
         ),
         // SENAO -> else { CMDS } | ε
@@ -114,9 +128,10 @@ pub fn productions() -> Vec<Production> {
         production(TPrime, vec![Term(Star), N(F), N(TPrime)]),
         production(TPrime, vec![Term(Slash), N(F), N(TPrime)]),
         production(TPrime, vec![]),
-        // F -> ( E ) | id | num
+        // F -> ( E ) | id | num | char_lit
         production(F, vec![Term(LParen), N(E), Term(RParen)]),
         production(F, vec![Term(Id)]),
         production(F, vec![Term(Num)]),
+        production(F, vec![Term(CharLit)]),
     ]
 }

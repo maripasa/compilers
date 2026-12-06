@@ -2,6 +2,7 @@ use crate::grammar::Symbol;
 use crate::lexer::{Token, TokenKind};
 use crate::table::GrammarAnalysis;
 use crate::{terminal_for, NonTerminal, Terminal, TERMINALS};
+use serde_json::{json, Value};
 
 pub struct InputToken {
     pub source: Token,
@@ -37,6 +38,9 @@ struct StackEntry {
 struct TreeNode {
     symbol: Option<Symbol>, // None é ε.
     lexeme: Option<String>,
+    token_kind: Option<TokenKind>,
+    line: Option<u64>,
+    column: Option<u64>,
     children: Vec<usize>,
 }
 
@@ -50,6 +54,9 @@ impl DerivationTree {
             nodes: vec![TreeNode {
                 symbol: Some(Symbol::NonTerminal(NonTerminal::Prog)),
                 lexeme: None,
+                token_kind: None,
+                line: None,
+                column: None,
                 children: Vec::new(),
             }],
         }
@@ -74,6 +81,29 @@ impl DerivationTree {
         let mut lines = Vec::new();
         visit(self, 0, 0, &mut lines);
         lines.join("\n")
+    }
+
+    pub fn to_json(&self) -> Value {
+        fn visit(tree: &DerivationTree, index: usize) -> Value {
+            let node = &tree.nodes[index];
+            let symbol = node
+                .symbol
+                .map_or_else(|| "ε".to_owned(), |s| s.to_string());
+            let children: Vec<Value> = node
+                .children
+                .iter()
+                .map(|&child| visit(tree, child))
+                .collect();
+            json!({
+                "symbol": symbol,
+                "lexeme": node.lexeme,
+                "token_kind": node.token_kind.map(|kind| format!("{kind:?}")),
+                "line": node.line,
+                "column": node.column,
+                "children": children,
+            })
+        }
+        visit(self, 0)
     }
 }
 
@@ -163,6 +193,9 @@ pub fn parse(analysis: &GrammarAnalysis, input: &[InputToken]) -> ParseReport {
                             tree.nodes.push(TreeNode {
                                 symbol: None,
                                 lexeme: None,
+                                token_kind: None,
+                                line: None,
+                                column: None,
                                 children: Vec::new(),
                             });
                             tree.nodes[parent].children.push(child);
@@ -173,6 +206,9 @@ pub fn parse(analysis: &GrammarAnalysis, input: &[InputToken]) -> ParseReport {
                                 tree.nodes.push(TreeNode {
                                     symbol: Some(*symbol),
                                     lexeme: None,
+                                    token_kind: None,
+                                    line: None,
+                                    column: None,
                                     children: Vec::new(),
                                 });
                                 children.push(child);
@@ -218,6 +254,9 @@ pub fn parse(analysis: &GrammarAnalysis, input: &[InputToken]) -> ParseReport {
                     stack.pop();
                     if let Some(node) = top.node {
                         tree.nodes[node].lexeme = Some(current.source.lexeme.clone());
+                        tree.nodes[node].token_kind = Some(current.source.kind);
+                        tree.nodes[node].line = Some(current.source.line);
+                        tree.nodes[node].column = Some(current.source.column);
                     }
                     position += 1;
                     action = format!("casar {expected}");

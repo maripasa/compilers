@@ -7,7 +7,7 @@ mod translation;
 pub use lexer::{tokenize, TokenKind};
 pub use translation::terminal_for;
 
-pub const NON_TERMINALS: [NonTerminal; 15] = [
+pub const NON_TERMINALS: [NonTerminal; 16] = [
     NonTerminal::Prog,
     NonTerminal::Cmds,
     NonTerminal::Cmd,
@@ -15,6 +15,7 @@ pub const NON_TERMINALS: [NonTerminal; 15] = [
     NonTerminal::Tipo,
     NonTerminal::Atrib,
     NonTerminal::IfStmt,
+    NonTerminal::WhileStmt,
     NonTerminal::Senao,
     NonTerminal::Cond,
     NonTerminal::OpRel,
@@ -25,7 +26,7 @@ pub const NON_TERMINALS: [NonTerminal; 15] = [
     NonTerminal::F,
 ];
 
-pub const TERMINALS: [Terminal; 26] = [
+pub const TERMINALS: [Terminal; 28] = [
     Terminal::Public,
     Terminal::Class,
     Terminal::Static,
@@ -34,9 +35,11 @@ pub const TERMINALS: [Terminal; 26] = [
     Terminal::Float,
     Terminal::Char,
     Terminal::If,
+    Terminal::While,
     Terminal::Else,
     Terminal::Id,
     Terminal::Num,
+    Terminal::CharLit,
     Terminal::Plus,
     Terminal::Minus,
     Terminal::Star,
@@ -63,6 +66,7 @@ pub enum NonTerminal {
     Tipo,
     Atrib,
     IfStmt,
+    WhileStmt,
     Senao,
     Cond,
     OpRel,
@@ -73,7 +77,7 @@ pub enum NonTerminal {
     F,
 }
 
-// Terminais da gramática do Trabalho 2. Num reúne literais inteiros e reais.
+// Terminais da gramática. Num reúne literais inteiros e reais.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Terminal {
     Public,
@@ -84,9 +88,11 @@ pub enum Terminal {
     Float,
     Char,
     If,
+    While,
     Else,
     Id,
     Num,
+    CharLit,
     Plus,
     Minus,
     Star,
@@ -114,6 +120,7 @@ impl std::fmt::Display for NonTerminal {
             Self::Tipo => "TIPO",
             Self::Atrib => "ATRIB",
             Self::IfStmt => "IF_STMT",
+            Self::WhileStmt => "WHILE_STMT",
             Self::Senao => "SENAO",
             Self::Cond => "COND",
             Self::OpRel => "OP_REL",
@@ -138,9 +145,11 @@ impl std::fmt::Display for Terminal {
             Self::Float => "float",
             Self::Char => "char",
             Self::If => "if",
+            Self::While => "while",
             Self::Else => "else",
             Self::Id => "id",
             Self::Num => "num",
+            Self::CharLit => "char_lit",
             Self::Plus => "+",
             Self::Minus => "-",
             Self::Star => "*",

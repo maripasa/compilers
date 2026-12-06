@@ -2,6 +2,7 @@ use std::env;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use serde_json::json;
 use syntax_analyzer::grammar;
 use syntax_analyzer::parser::{parse, InputToken};
 use syntax_analyzer::table::GrammarAnalysis;
@@ -49,7 +50,7 @@ fn print_grammar_analysis(analysis: &GrammarAnalysis) {
     }
 }
 
-fn run(source: PathBuf) -> Result<ExitCode, String> {
+fn run_text(source: PathBuf) -> Result<ExitCode, String> {
     if !source.is_file() {
         return Err(format!(
             "Arquivo-fonte não encontrado: {}",
@@ -98,21 +99,73 @@ fn run(source: PathBuf) -> Result<ExitCode, String> {
     }
 }
 
+fn json_error(phase: &str, error: String) -> ExitCode {
+    println!(
+        "{}",
+        json!({
+            "accepted": false,
+            "phase": phase,
+            "errors": [error],
+            "tree": null,
+        })
+    );
+    ExitCode::from(1)
+}
+
+fn run_json(source: PathBuf) -> ExitCode {
+    if !source.is_file() {
+        return json_error(
+            "input",
+            format!("Arquivo-fonte não encontrado: {}", source.display()),
+        );
+    }
+    let analysis = match GrammarAnalysis::new(grammar::productions()) {
+        Ok(analysis) => analysis,
+        Err(error) => return json_error("internal", error),
+    };
+    let input: Vec<InputToken> = match tokenize(&source) {
+        Ok(tokens) => tokens.into_iter().map(InputToken::from).collect(),
+        Err(error) => return json_error("lexical", error),
+    };
+    let report = parse(&analysis, &input);
+    let phase = if report.accepted { "ok" } else { "syntax" };
+    let tree = report.accepted.then(|| report.tree.to_json());
+    println!(
+        "{}",
+        json!({
+            "accepted": report.accepted,
+            "phase": phase,
+            "errors": report.errors,
+            "tree": tree,
+        })
+    );
+    if report.accepted {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
+    }
+}
+
 fn main() -> ExitCode {
     let mut args = env::args_os();
     let program = args.next().unwrap_or_default();
-    let Some(source) = args.next() else {
+    let remaining: Vec<_> = args.collect();
+    let json_mode = remaining.iter().any(|arg| arg.to_str() == Some("--json"));
+    let sources: Vec<_> = remaining
+        .into_iter()
+        .filter(|arg| arg.to_str() != Some("--json"))
+        .collect();
+    let [source] = sources.as_slice() else {
         eprintln!(
-            "Uso: {} <arquivo-fonte.java>",
+            "Uso: {} [--json] <arquivo-fonte.java>",
             PathBuf::from(program).display()
         );
         return ExitCode::from(2);
     };
-    if args.next().is_some() {
-        eprintln!("Forneça apenas um arquivo-fonte .java");
-        return ExitCode::from(2);
+    if json_mode {
+        return run_json(PathBuf::from(source));
     }
-    match run(PathBuf::from(source)) {
+    match run_text(PathBuf::from(source)) {
         Ok(code) => code,
         Err(error) => {
             eprintln!("{error}");

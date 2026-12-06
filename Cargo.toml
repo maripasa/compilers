@@ -9,3 +9,4 @@ path = "caja.rs"
 
 [dependencies]
 syntax_analyzer = { path = "02_syntax_analyzer_rust" }
+serde_json = "1"

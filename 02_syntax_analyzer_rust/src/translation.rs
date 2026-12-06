@@ -2,11 +2,12 @@ use crate::lexer::{Delimiter, Keyword, Operator, TokenKind};
 
 use crate::Terminal;
 
-// Converte os tipos do lexer para os terminais permitidos pelo Trabalho 2.
+// Converte os tipos do lexer para os terminais da gramática.
 pub fn terminal_for(kind: TokenKind) -> Option<Terminal> {
     Some(match kind {
         TokenKind::Identifier => Terminal::Id,
         TokenKind::IntegerLiteral | TokenKind::RealLiteral => Terminal::Num,
+        TokenKind::CharLiteral => Terminal::CharLit,
         TokenKind::Eof => Terminal::Eof,
         TokenKind::Keyword(keyword) => match keyword {
             Keyword::Public => Terminal::Public,
@@ -17,6 +18,7 @@ pub fn terminal_for(kind: TokenKind) -> Option<Terminal> {
             Keyword::Float => Terminal::Float,
             Keyword::Char => Terminal::Char,
             Keyword::If => Terminal::If,
+            Keyword::While => Terminal::While,
             Keyword::Else => Terminal::Else,
             _ => return None,
         },
@@ -49,9 +51,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn maps_numeric_literals_and_rejects_literals_outside_the_grammar() {
+    fn maps_numeric_and_character_literals() {
         assert_eq!(terminal_for(TokenKind::IntegerLiteral), Some(Terminal::Num));
         assert_eq!(terminal_for(TokenKind::RealLiteral), Some(Terminal::Num));
-        assert_eq!(terminal_for(TokenKind::CharLiteral), None);
+        assert_eq!(
+            terminal_for(TokenKind::CharLiteral),
+            Some(Terminal::CharLit)
+        );
     }
 }
